@@ -24,16 +24,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -57,6 +55,7 @@ import com.znarfm.siphon.core.adblock.FilterListCategory
 import com.znarfm.siphon.core.adblock.FilterListSource
 import com.znarfm.siphon.core.adblock.NativeAdblockJni
 import com.znarfm.siphon.ui.common.ClearHistoryDialog
+import com.znarfm.siphon.ui.common.SingleChoiceConnectedButtonGroup
 import com.znarfm.siphon.ui.theme.ExpressiveShapeTokens
 import com.znarfm.siphon.ui.theme.TabularNumberStyle
 import com.znarfm.siphon.ui.theme.SiphonIcons
@@ -67,6 +66,7 @@ private enum class FilterManagerTab(val label: String) {
     CUSTOM_RULES("Custom Rules")
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PrivacyAdblockSettingsScreen(
     isAdBlockEnabled: Boolean,
@@ -252,9 +252,8 @@ fun PrivacyAdblockSettingsScreen(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         if (isRefreshing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
+                            LoadingIndicator(
+                                modifier = Modifier.size(18.dp),
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -273,27 +272,14 @@ fun PrivacyAdblockSettingsScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                val tabs = FilterManagerTab.entries
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    tabs.forEachIndexed { index, tab ->
-                        SegmentedButton(
-                            selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = tabs.size
-                            ),
-                            label = {
-                                Text(
-                                    text = tab.label,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        )
-                    }
-                }
+                SingleChoiceConnectedButtonGroup(
+                    items = FilterManagerTab.entries,
+                    selectedItem = selectedTab,
+                    onSelect = { selectedTab = it },
+                    label = { it.label },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             // Active Tab Content (rendered directly into the parent LazyColumn)

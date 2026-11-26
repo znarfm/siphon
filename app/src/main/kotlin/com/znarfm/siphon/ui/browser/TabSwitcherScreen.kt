@@ -1,9 +1,6 @@
 package com.znarfm.siphon.ui.browser
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,15 +34,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -156,52 +152,45 @@ fun TabSwitcherScreen(
                             )
                         }
 
-                        SingleChoiceSegmentedButtonRow(
-                            modifier = Modifier.weight(1f)
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
                         ) {
-                            SegmentedButton(
-                                selected = !isIncognitoTabSelected,
-                                onClick = { isIncognitoTabSelected = false },
-                                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                                icon = {}
+                            ToggleButton(
+                                checked = !isIncognitoTabSelected,
+                                onCheckedChange = { isIncognitoTabSelected = false },
+                                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = SiphonIcons.Tab,
-                                        contentDescription = "Normal tabs",
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = normalCount.toString(),
-                                        style = MaterialTheme.typography.labelLarge.merge(TabularNumberStyle),
-                                        fontWeight = if (!isIncognitoTabSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                }
+                                Icon(
+                                    imageVector = SiphonIcons.Tab,
+                                    contentDescription = "Normal tabs",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = normalCount.toString(),
+                                    style = MaterialTheme.typography.labelLarge.merge(TabularNumberStyle),
+                                    fontWeight = if (!isIncognitoTabSelected) FontWeight.Bold else FontWeight.Medium
+                                )
                             }
-                            SegmentedButton(
-                                selected = isIncognitoTabSelected,
-                                onClick = { isIncognitoTabSelected = true },
-                                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                                icon = {}
+                            ToggleButton(
+                                checked = isIncognitoTabSelected,
+                                onCheckedChange = { isIncognitoTabSelected = true },
+                                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = SiphonIcons.VisibilityOff,
-                                        contentDescription = "Incognito tabs",
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = incognitoCount.toString(),
-                                        style = MaterialTheme.typography.labelLarge.merge(TabularNumberStyle),
-                                        fontWeight = if (isIncognitoTabSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                }
+                                Icon(
+                                    imageVector = SiphonIcons.VisibilityOff,
+                                    contentDescription = "Incognito tabs",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = incognitoCount.toString(),
+                                    style = MaterialTheme.typography.labelLarge.merge(TabularNumberStyle),
+                                    fontWeight = if (isIncognitoTabSelected) FontWeight.Bold else FontWeight.Medium
+                                )
                             }
                         }
 
@@ -322,6 +311,7 @@ fun TabSwitcherScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TabGridCard(
     tab: BrowserTab,
@@ -360,6 +350,8 @@ private fun TabGridCard(
     var cardWidthPx by remember(tab.id) { mutableFloatStateOf(0f) }
     val offsetX = remember(tab.id) { Animatable(0f) }
     val currentOnClose by rememberUpdatedState(onClose)
+    val dismissSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val snapBackSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
     Surface(
         shape = cardShape,
@@ -457,7 +449,7 @@ private fun TabGridCard(
                             scope.launch {
                                 offsetX.animateTo(
                                     targetValue = targetX,
-                                    animationSpec = tween(durationMillis = 180)
+                                    animationSpec = dismissSpec
                                 )
                                 currentOnClose()
                             }
@@ -465,7 +457,7 @@ private fun TabGridCard(
                             scope.launch {
                                 offsetX.animateTo(
                                     targetValue = 0f,
-                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                                    animationSpec = snapBackSpec
                                 )
                             }
                         }

@@ -39,10 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.SuggestionChip
@@ -73,6 +70,7 @@ import com.znarfm.siphon.core.sniffer.HlsVariantInfo
 import com.znarfm.siphon.core.sniffer.SniffedMedia
 import com.znarfm.siphon.data.db.DownloadEntity
 import com.znarfm.siphon.data.db.DownloadType
+import com.znarfm.siphon.ui.common.SingleChoiceConnectedButtonGroup
 import com.znarfm.siphon.ui.adaptive.LocalWindowSizeClass
 import java.util.Locale
 import com.znarfm.siphon.ui.theme.SiphonIcons
@@ -341,7 +339,10 @@ private fun SnifferPanelContent(
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (allSelected) "Deselect All" else "Select All", fontSize = 12.sp)
+                        Text(
+                            text = if (allSelected) "Deselect All" else "Select All",
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                 }
                 if (detectedMedia.isNotEmpty()) {
@@ -358,7 +359,7 @@ private fun SnifferPanelContent(
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Clear", fontSize = 12.sp)
+                        Text("Clear", style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 TextButton(
@@ -371,19 +372,16 @@ private fun SnifferPanelContent(
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Refresh", fontSize = 12.sp)
+                    Text("Refresh", style = MaterialTheme.typography.labelMedium)
                 }
                 if (rebindTarget != null) {
                     SuggestionChip(
                         onClick = { },
-                        label = { Text("Rebind", fontSize = 11.sp) }
+                        label = { Text("Rebind", style = MaterialTheme.typography.labelSmall) }
                     )
                 }
                 if (isSidePanel) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(32.dp)
-                    ) {
+                    IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = SiphonIcons.Close,
                             contentDescription = "Close",
@@ -423,28 +421,25 @@ private fun SnifferPanelContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SingleChoiceSegmentedButtonRow(
+            SingleChoiceConnectedButtonGroup(
+                items = SnifferFilter.values().toList(),
+                selectedItem = activeFilter,
+                onSelect = { activeFilter = it },
+                label = { it.label },
+                equalWidth = false,
+                labelStyle = MaterialTheme.typography.labelSmall,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f, fill = false)
-            ) {
-                SnifferFilter.values().forEachIndexed { index, filter ->
-                    SegmentedButton(
-                        selected = activeFilter == filter,
-                        onClick = { activeFilter = filter },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = SnifferFilter.values().size),
-                        label = { Text(filter.label, fontSize = 11.sp) }
-                    )
-                }
-            }
+            )
 
             Spacer(modifier = Modifier.width(8.dp))
 
             Box {
                 OutlinedButton(
                     onClick = { sortDropdownExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    modifier = Modifier.height(30.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    Text("Sort: ${activeSort.label}", fontSize = 11.sp)
+                    Text("Sort: ${activeSort.label}", style = MaterialTheme.typography.labelSmall)
                 }
                 DropdownMenu(
                     expanded = sortDropdownExpanded,
@@ -452,7 +447,7 @@ private fun SnifferPanelContent(
                 ) {
                     SnifferSort.values().forEach { sort ->
                         DropdownMenuItem(
-                            text = { Text(sort.label, fontSize = 12.sp) },
+                            text = { Text(sort.label, style = MaterialTheme.typography.bodySmall) },
                             onClick = {
                                 activeSort = sort
                                 sortDropdownExpanded = false
@@ -572,8 +567,7 @@ private fun SnifferPanelContent(
                                 ) {
                                     Text(
                                         text = primaryLabel,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.labelLarge,
                                         modifier = Modifier.padding(horizontal = 12.dp)
                                     )
                                 }
@@ -733,7 +727,6 @@ private fun SniffedMediaItemCard(
                             text = media.displayName,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -749,7 +742,6 @@ private fun SniffedMediaItemCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                 )
                             }
@@ -853,8 +845,7 @@ private fun SniffedMediaItemCard(
                                 val sizeSuffix = if (variantSize != null) " (~${FormatUtils.formatBytes(variantSize)})" else ""
                                 Text(
                                     text = "Quality: " + (selectedVariant?.resolution ?: "${(selectedVariant?.bandwidth ?: 0) / 1000} kbps") + sizeSuffix,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    style = MaterialTheme.typography.labelMedium
                                 )
                             }
                             DropdownMenu(
@@ -881,7 +872,7 @@ private fun SniffedMediaItemCard(
                     OutlinedTextField(
                         value = fileName,
                         onValueChange = onFileNameChange,
-                        label = { Text("Save filename", fontSize = 11.sp) },
+                        label = { Text("Save filename", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()

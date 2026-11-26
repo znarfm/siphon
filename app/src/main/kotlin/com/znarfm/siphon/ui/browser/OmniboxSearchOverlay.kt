@@ -26,9 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.znarfm.siphon.data.db.BookmarkEntity
 import com.znarfm.siphon.data.db.HistoryEntity
+import com.znarfm.siphon.ui.common.SingleChoiceConnectedButtonGroup
 import com.znarfm.siphon.ui.theme.ExpressiveShapeTokens
 import com.znarfm.siphon.ui.theme.TabularNumberStyle
 import java.net.URLEncoder
@@ -282,30 +280,22 @@ fun OmniboxSearchOverlay(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val filters = OmniboxFilter.entries
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier.weight(1f, fill = false)
-                ) {
-                    filters.forEachIndexed { index, filter ->
+                SingleChoiceConnectedButtonGroup(
+                    items = OmniboxFilter.entries,
+                    selectedItem = selectedFilter,
+                    onSelect = { selectedFilter = it },
+                    label = { filter ->
                         val countSuffix = when (filter) {
                             OmniboxFilter.ALL -> ""
                             OmniboxFilter.BOOKMARKS -> " (${bookmarks.size})"
                             OmniboxFilter.HISTORY -> " (${history.size})"
                         }
-                        SegmentedButton(
-                            selected = selectedFilter == filter,
-                            onClick = { selectedFilter = filter },
-                            shape = SegmentedButtonDefaults.itemShape(index, filters.size),
-                            label = {
-                                Text(
-                                    text = filter.label + countSuffix,
-                                    style = MaterialTheme.typography.labelMedium.merge(TabularNumberStyle),
-                                    maxLines = 1
-                                )
-                            }
-                        )
-                    }
-                }
+                        filter.label + countSuffix
+                    },
+                    equalWidth = false,
+                    labelStyle = MaterialTheme.typography.labelMedium.merge(TabularNumberStyle),
+                    modifier = Modifier.weight(1f, fill = false)
+                )
 
                 if (selectedFilter != OmniboxFilter.BOOKMARKS && history.isNotEmpty()) {
                     TextButton(

@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.znarfm.siphon.core.updater.UpdateState
 import com.znarfm.siphon.ui.theme.ExpressiveShapeTokens
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppUpdateDialogHost(
     updateState: UpdateState,
@@ -83,7 +85,7 @@ fun AppUpdateDialogHost(
                 title = { Text("Downloading ${updateState.release.tagName}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LinearProgressIndicator(
+                        LinearWavyProgressIndicator(
                             progress = { progressFraction },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -111,7 +113,7 @@ fun AppUpdateDialogHost(
                 title = { Text("Verifying ${updateState.release.tagName}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(
                             text = "Verifying SHA-256 checksum...",
                             style = MaterialTheme.typography.bodySmall

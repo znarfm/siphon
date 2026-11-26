@@ -12,11 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -189,6 +190,7 @@ fun AboutUpdatesSettingsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun UpdateStatusContent(
     versionName: String,
@@ -223,9 +225,8 @@ private fun UpdateStatusContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.5.dp
+                LoadingIndicator(
+                    modifier = Modifier.size(24.dp)
                 )
                 Text(
                     text = "Checking GitHub Releases...",
@@ -287,7 +288,7 @@ private fun UpdateStatusContent(
                     style = MaterialTheme.typography.bodyMedium.merge(TabularNumberStyle),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { progressFraction },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -301,7 +302,7 @@ private fun UpdateStatusContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     modifier = Modifier.fillMaxWidth()
                 )
             }

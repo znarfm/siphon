@@ -23,9 +23,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,8 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.znarfm.siphon.ui.common.SingleChoiceConnectedButtonGroup
 import com.znarfm.siphon.ui.common.effectiveForDevice
 import com.znarfm.siphon.ui.theme.AppColorSeed
 import com.znarfm.siphon.ui.theme.AppThemeMode
@@ -90,26 +87,14 @@ fun AppearanceSettingsScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            val themeModes = AppThemeMode.entries
-                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                                themeModes.forEachIndexed { index, mode ->
-                                    SegmentedButton(
-                                        selected = mode == themeMode,
-                                        onClick = { onSetThemeMode(mode) },
-                                        shape = SegmentedButtonDefaults.itemShape(
-                                            index = index,
-                                            count = themeModes.size
-                                        ),
-                                        label = {
-                                            Text(
-                                                text = mode.title,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    )
-                                }
-                            }
+                            SingleChoiceConnectedButtonGroup(
+                                items = AppThemeMode.entries,
+                                selectedItem = themeMode,
+                                onSelect = onSetThemeMode,
+                                label = { it.title },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
 
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -130,8 +115,8 @@ fun AppearanceSettingsScreen(
                             val effectiveColorSeed = colorSeed.effectiveForDevice()
                             FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                 itemVerticalAlignment = Alignment.CenterVertically
                             ) {
                                 availableSeeds.forEach { seed ->
@@ -163,27 +148,34 @@ fun AppearanceSettingsScreen(
                                         Box(
                                             contentAlignment = Alignment.Center,
                                             modifier = Modifier
-                                                .size(36.dp)
+                                                .size(48.dp)
                                                 .clip(CircleShape)
-                                                .background(seed.swatch)
-                                                .border(
-                                                    width = if (isSelected) 3.dp else 1.dp,
-                                                    color = if (isSelected) {
-                                                        MaterialTheme.colorScheme.onSurface
-                                                    } else {
-                                                        Color.Transparent
-                                                    },
-                                                    shape = CircleShape
-                                                )
                                                 .clickable { onSetColorSeed(seed) }
                                         ) {
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = SiphonIcons.Check,
-                                                    contentDescription = seed.title,
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier
+                                                    .size(36.dp)
+                                                    .clip(CircleShape)
+                                                    .background(seed.swatch)
+                                                    .border(
+                                                        width = if (isSelected) 3.dp else 1.dp,
+                                                        color = if (isSelected) {
+                                                            MaterialTheme.colorScheme.onSurface
+                                                        } else {
+                                                            Color.Transparent
+                                                        },
+                                                        shape = CircleShape
+                                                    )
+                                            ) {
+                                                if (isSelected) {
+                                                    Icon(
+                                                        imageVector = SiphonIcons.Check,
+                                                        contentDescription = seed.title,
+                                                        tint = Color.White,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                     }

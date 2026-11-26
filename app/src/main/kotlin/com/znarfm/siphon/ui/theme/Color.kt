@@ -88,11 +88,3 @@ enum class AppColorSeed(val title: String, val swatch: Color) {
     }
 }
 
-// State colors with refined luminance for dark and light modes
-val StateActive = Color(0xFF00E676)
-val StatePaused = Color(0xFFFFB300)
-val StateWaiting = Color(0xFFFFD54F)
-val StateExpired = Color(0xFFFF5252)
-val StateCompleted = Color(0xFF00E676)
-val StateFailed = Color(0xFFFF5252)
-

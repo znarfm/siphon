@@ -51,19 +51,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.znarfm.siphon.core.common.FormatUtils
 import com.znarfm.siphon.data.db.ChunkEntity
 import com.znarfm.siphon.data.db.ChunkState
 import com.znarfm.siphon.data.db.DownloadEntity
 import com.znarfm.siphon.data.db.DownloadState
 import com.znarfm.siphon.data.db.DownloadType
-import com.znarfm.siphon.ui.theme.StateActive
-import com.znarfm.siphon.ui.theme.StateCompleted
-import com.znarfm.siphon.ui.theme.StateExpired
-import com.znarfm.siphon.ui.theme.StateFailed
-import com.znarfm.siphon.ui.theme.StatePaused
-import com.znarfm.siphon.ui.theme.StateWaiting
 import java.util.Locale
 import com.znarfm.siphon.ui.theme.SiphonIcons
 
@@ -138,9 +131,8 @@ fun DownloadItemCard(
                 ) {
                     Text(
                         text = download.displayName,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -195,7 +187,6 @@ fun DownloadItemCard(
                                     text = "TORRENT",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
@@ -338,8 +329,7 @@ fun DownloadItemCard(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = primaryLabel,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.labelSmall
                                 )
                             }
                         },
@@ -471,9 +461,9 @@ fun SegmentedChunkBar(
 ) {
     val chunkCount = chunks.size
     val trackBackgroundColor = MaterialTheme.colorScheme.surfaceVariant
-    val pendingColor = Color.DarkGray
-    val inFlightColor = StateWaiting
-    val doneColor = StateActive
+    val pendingColor = MaterialTheme.colorScheme.outlineVariant
+    val inFlightColor = MaterialTheme.colorScheme.tertiary
+    val doneColor = MaterialTheme.colorScheme.primary
 
     Canvas(
         modifier = modifier
@@ -544,20 +534,21 @@ fun SegmentedChunkBar(
 
 @Composable
 fun StateBadge(state: DownloadState, modifier: Modifier = Modifier) {
-    val (color, text) = when (state) {
-        DownloadState.QUEUED -> Pair(StateWaiting, "Queued")
-        DownloadState.ACTIVE -> Pair(StateActive, "Downloading")
-        DownloadState.MERGING -> Pair(StateActive, "Merging")
-        DownloadState.PAUSED -> Pair(StatePaused, "Paused")
-        DownloadState.COMPLETED -> Pair(StateCompleted, "Complete")
-        DownloadState.FAILED -> Pair(StateFailed, "Failed")
-        DownloadState.AUTH_EXPIRED -> Pair(StateExpired, "Link Expired")
-        DownloadState.WAITING_FOR_NETWORK -> Pair(StateWaiting, "Waiting Network")
-        DownloadState.CANCELLED -> Pair(StateFailed, "Cancelled")
+    val colorScheme = MaterialTheme.colorScheme
+    val (containerColor, contentColor, dotColor, text) = when (state) {
+        DownloadState.QUEUED -> StateBadgeColors(colorScheme.tertiaryContainer, colorScheme.onTertiaryContainer, colorScheme.tertiary, "Queued")
+        DownloadState.ACTIVE -> StateBadgeColors(colorScheme.primaryContainer, colorScheme.onPrimaryContainer, colorScheme.primary, "Downloading")
+        DownloadState.MERGING -> StateBadgeColors(colorScheme.primaryContainer, colorScheme.onPrimaryContainer, colorScheme.primary, "Merging")
+        DownloadState.PAUSED -> StateBadgeColors(colorScheme.tertiaryContainer, colorScheme.onTertiaryContainer, colorScheme.tertiary, "Paused")
+        DownloadState.COMPLETED -> StateBadgeColors(colorScheme.secondaryContainer, colorScheme.onSecondaryContainer, colorScheme.secondary, "Complete")
+        DownloadState.FAILED -> StateBadgeColors(colorScheme.errorContainer, colorScheme.onErrorContainer, colorScheme.error, "Failed")
+        DownloadState.AUTH_EXPIRED -> StateBadgeColors(colorScheme.errorContainer, colorScheme.onErrorContainer, colorScheme.error, "Link Expired")
+        DownloadState.WAITING_FOR_NETWORK -> StateBadgeColors(colorScheme.tertiaryContainer, colorScheme.onTertiaryContainer, colorScheme.tertiary, "Waiting Network")
+        DownloadState.CANCELLED -> StateBadgeColors(colorScheme.errorContainer, colorScheme.onErrorContainer, colorScheme.error, "Cancelled")
     }
 
     Surface(
-        color = color.copy(alpha = 0.18f),
+        color = containerColor,
         shape = CircleShape,
         modifier = modifier
     ) {
@@ -570,18 +561,24 @@ fun StateBadge(state: DownloadState, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(color)
+                    .background(dotColor)
             )
             Text(
                 text = text,
-                color = color,
+                color = contentColor,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                fontSize = 10.sp
+                fontWeight = FontWeight.Bold
             )
         }
     }
 }
+
+private data class StateBadgeColors(
+    val containerColor: Color,
+    val contentColor: Color,
+    val dotColor: Color,
+    val text: String
+)
 
 fun computeProgress(download: DownloadEntity, chunks: List<ChunkEntity>): Float {
     val isHls = download.type == DownloadType.HLS

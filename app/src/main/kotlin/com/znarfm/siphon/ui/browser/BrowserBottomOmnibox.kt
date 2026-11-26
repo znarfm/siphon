@@ -2,8 +2,6 @@ package com.znarfm.siphon.ui.browser
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -90,6 +88,7 @@ fun BrowserBottomOmnibox(
         val pillContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         val primaryContentColor = MaterialTheme.colorScheme.onSurface
         val secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val snapBackSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
         val isNewTab = url == NEW_TAB_URL || url.isBlank()
         val displayUrl = if (isNewTab) {
@@ -224,13 +223,13 @@ fun BrowserBottomOmnibox(
                                 scope.launch {
                                     dockOffsetX.animateTo(
                                         targetValue = 0f,
-                                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                                        animationSpec = snapBackSpec
                                     )
                                 }
                                 scope.launch {
                                     dockOffsetY.animateTo(
                                         targetValue = 0f,
-                                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                                        animationSpec = snapBackSpec
                                     )
                                 }
                             }

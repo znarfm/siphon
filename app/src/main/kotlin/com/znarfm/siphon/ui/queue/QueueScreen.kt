@@ -35,9 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,12 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.znarfm.siphon.data.db.ChunkEntity
 import com.znarfm.siphon.data.db.DownloadEntity
 import com.znarfm.siphon.data.db.DownloadFileEntity
 import com.znarfm.siphon.data.db.DownloadState
 import com.znarfm.siphon.ui.adaptive.LocalWindowSizeClass
+import com.znarfm.siphon.ui.common.SingleChoiceConnectedButtonGroup
 import com.znarfm.siphon.ui.common.copyToClipboard
 import com.znarfm.siphon.ui.theme.ExpressiveShapeTokens
 import com.znarfm.siphon.ui.theme.TabularNumberStyle
@@ -223,7 +220,10 @@ fun QueueScreen(
                                     onSelectAllIds(filteredList.map { it.id })
                                 }
                             }) {
-                                Text(if (allSelected) "Deselect" else "All", fontSize = 12.sp)
+                                Text(
+                                    text = if (allSelected) "Deselect" else "All",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
                             }
 
                             if (selectedCount > 0) {
@@ -234,7 +234,7 @@ fun QueueScreen(
                                     shape = ExpressiveShapeTokens.PillShape,
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Text("Cancel", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Cancel", style = MaterialTheme.typography.labelSmall)
                                 }
 
                                 Button(
@@ -243,7 +243,7 @@ fun QueueScreen(
                                     shape = ExpressiveShapeTokens.PillShape,
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Text("Delete", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Delete", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -317,7 +317,7 @@ fun QueueScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Pause All", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Pause All", style = MaterialTheme.typography.labelSmall)
                                 }
                             } else if (pausedCount > 0) {
                                 FilledTonalButton(
@@ -331,7 +331,7 @@ fun QueueScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Resume All", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Resume All", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
 
@@ -347,7 +347,7 @@ fun QueueScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Clear Done", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Clear Done", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -371,7 +371,7 @@ fun QueueScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Search by filename, URL, or domain…", fontSize = 12.sp) },
+                    placeholder = { Text("Search by filename, URL, or domain…", style = MaterialTheme.typography.bodySmall) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     trailingIcon = {
@@ -395,48 +395,44 @@ fun QueueScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     item {
-                        Text("Sort:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            text = "Sort:",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     items(QueueSortOption.entries, key = { it.name }) { opt ->
                         FilterChip(
                             selected = selectedSort == opt,
                             onClick = { onSelectSort(opt) },
                             shape = ExpressiveShapeTokens.PillShape,
-                            label = { Text(opt.label, fontSize = 10.sp) }
+                            label = { Text(opt.label, style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
             }
         }
 
-        // Filter row upgraded to Material 3 Expressive SingleChoiceSegmentedButtonRow with counts
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            QueueFilter.entries.forEachIndexed { index, filter ->
+        // Filter row upgraded to Material 3 Expressive Connected Button Group with counts
+        SingleChoiceConnectedButtonGroup(
+            items = QueueFilter.entries,
+            selectedItem = selectedFilter,
+            onSelect = onSelectFilter,
+            label = { filter ->
                 val count = when (filter) {
                     QueueFilter.ALL -> downloads.size
                     QueueFilter.ACTIVE -> activeCount
                     QueueFilter.PAUSED -> pausedCount
                     QueueFilter.COMPLETED -> completedCount
                 }
-                SegmentedButton(
-                    selected = selectedFilter == filter,
-                    onClick = { onSelectFilter(filter) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = QueueFilter.entries.size),
-                    label = {
-                        Text(
-                            text = "${filter.label} ($count)",
-                            fontWeight = if (selectedFilter == filter) FontWeight.Bold else FontWeight.Medium,
-                            fontSize = 12.sp,
-                            style = TabularNumberStyle
-                        )
-                    }
-                )
-            }
-        }
+                "${filter.label} ($count)"
+            },
+            labelStyle = MaterialTheme.typography.labelMedium.merge(TabularNumberStyle),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        )
 
         // Downloads List
         if (filteredList.isEmpty()) {

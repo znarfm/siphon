@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.znarfm.siphon.ui.theme.ExpressiveShapeTokens
 import com.znarfm.siphon.ui.theme.SiphonIcons
 import com.znarfm.siphon.ui.theme.TabularNumberStyle
@@ -65,7 +64,7 @@ fun OmniboxTabCounterButton(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = contentColor
         ),
-        modifier = modifier.size(38.dp)
+        modifier = modifier
     ) {
         Box(
             modifier = Modifier
@@ -103,8 +102,7 @@ fun OmniboxDownloadsButton(
                 ) {
                     Text(
                         text = activeDownloadCount.toString(),
-                        style = MaterialTheme.typography.labelSmall.merge(TabularNumberStyle),
-                        fontSize = 9.sp
+                        style = MaterialTheme.typography.labelSmall.merge(TabularNumberStyle)
                     )
                 }
             }
@@ -116,8 +114,7 @@ fun OmniboxDownloadsButton(
             colors = IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            modifier = Modifier.size(38.dp)
+            )
         ) {
             Icon(
                 imageVector = SiphonIcons.Download,
@@ -144,8 +141,7 @@ fun OmniboxSnifferButton(
                 ) {
                     Text(
                         text = detectedMediaCount.toString(),
-                        style = MaterialTheme.typography.labelSmall.merge(TabularNumberStyle),
-                        fontSize = 9.sp
+                        style = MaterialTheme.typography.labelSmall.merge(TabularNumberStyle)
                     )
                 }
             }
@@ -157,8 +153,7 @@ fun OmniboxSnifferButton(
             colors = IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ),
-            modifier = Modifier.size(38.dp)
+            )
         ) {
             Icon(
                 imageVector = SiphonIcons.Bolt,
